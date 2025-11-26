@@ -13,7 +13,7 @@ class QuizViewModel {
     let quiz: QuizModel
     var currentQuestionIndex: Int = 0
     var showQuizCompletion: Bool = false
-    private var totalCorrectAnswers: Int = 0
+    var totalCorrectAnswers: Int = 0
 
     var totalIncorrectAnswers: Int {
         return quiz.questions.count - totalCorrectAnswers

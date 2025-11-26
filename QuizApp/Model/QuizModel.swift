@@ -34,7 +34,7 @@ extension Question {
             answer: "Manage data and business logic for the view"
         ),
         Question(
-            prompt: "What is the primary language used for is development?",
+            prompt: "What is the primary language used for iOS development?",
             choices:[
                 "Python",
                 "Java",
