@@ -8,9 +8,19 @@
 import SwiftUI
 
 struct QuizAppView: View {
+
+    let quiz = QuizModel.mockQuiz
+
+    @State private var currentQuestion: Question?
+    @State private var selectedAnswer: String?
+
+    init() {
+        _currentQuestion = State(initialValue: quiz.questions.first)
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("What is the main function of a View Model in MVVM architecture?")
+            Text(currentQuestion?.prompt ?? "")
                 .font(.title2)
                 .fontWeight(.semibold)
 
@@ -31,21 +41,26 @@ struct QuizAppView: View {
         .padding(.bottom)
 
         VStack(spacing: 12) {
-            ForEach(0..<4, id: \.self) { choice in
-                Button {
-                    
-                } label: {
-                    Text("Some test answer for now..")
-                        .padding(.horizontal)
-                        .font(.subheadline)
-                        .multilineTextAlignment(.leading)
-                        .foregroundStyle(.black)
-                        .frame(width: 360, height: 52)
-                        .clipShape(.rect(cornerRadius: 10))
-                        .overlay {
-                            RoundedRectangle(cornerRadius: 10)
-                                .stroke(.gray, lineWidth: 1)
-                        }
+            if let currentQuestion {
+                ForEach(currentQuestion.choices, id: \.self) { choice in
+                    Button {
+                        self.selectedAnswer = choice
+                    } label: {
+                        Text(choice)
+                            .padding(.horizontal)
+                            .font(.subheadline)
+                            .multilineTextAlignment(.center)
+                            .foregroundStyle(.black)
+                            .frame(width: 360, height: 52)
+                            .clipShape(.rect(cornerRadius: 10))
+                            .overlay {
+                                RoundedRectangle(cornerRadius: 10)
+                                    .stroke(
+                                        selectedAnswer == choice ? .blue : .gray,
+                                        lineWidth: selectedAnswer == choice ? 3 : 1
+                                    )
+                            }
+                    }
                 }
             }
         }
@@ -62,6 +77,8 @@ struct QuizAppView: View {
                 .background(.blue)
                 .clipShape(.rect(cornerRadius: 10))
         }
+        .disabled(selectedAnswer == nil)
+        .opacity(selectedAnswer == nil ? 0.5 : 1)
     }
 }
 
