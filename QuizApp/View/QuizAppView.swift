@@ -9,76 +9,76 @@ import SwiftUI
 
 struct QuizAppView: View {
 
-    let quiz = QuizModel.mockQuiz
-
-    @State private var currentQuestion: Question?
+    @State private var viewModel = QuizViewModel()
     @State private var selectedAnswer: String?
 
-    init() {
-        _currentQuestion = State(initialValue: quiz.questions.first)
-    }
-
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(currentQuestion?.prompt ?? "")
-                .font(.title2)
-                .fontWeight(.semibold)
+        VStack {
+            if viewModel.showQuizCompletion {
 
-            Text("Select an answer below")
-                .foregroundStyle(.gray)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .frame(height: 120)
-        .padding()
+            } else {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(viewModel.currentQuestion.prompt)
+                        .font(.title2)
+                        .fontWeight(.semibold)
 
-        VStack(alignment: .leading) {
-            Text("Question 1 / 6")
-                .font(.subheadline)
-                .padding(.horizontal)
+                    Text("Select an answer below")
+                        .foregroundStyle(.gray)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .frame(height: 120)
+                .padding()
 
-            Divider()
-        }
-        .padding(.bottom)
+                VStack(alignment: .leading) {
+                    Text("Question \(viewModel.currentQuestionIndex + 1) / \(viewModel.quiz.questions.count)")
+                        .font(.subheadline)
+                        .padding(.horizontal)
 
-        VStack(spacing: 12) {
-            if let currentQuestion {
-                ForEach(currentQuestion.choices, id: \.self) { choice in
-                    Button {
-                        self.selectedAnswer = choice
-                    } label: {
-                        Text(choice)
-                            .padding(.horizontal)
-                            .font(.subheadline)
-                            .multilineTextAlignment(.center)
-                            .foregroundStyle(.black)
-                            .frame(width: 360, height: 52)
-                            .clipShape(.rect(cornerRadius: 10))
-                            .overlay {
-                                RoundedRectangle(cornerRadius: 10)
-                                    .stroke(
-                                        selectedAnswer == choice ? .blue : .gray,
-                                        lineWidth: selectedAnswer == choice ? 3 : 1
-                                    )
-                            }
+                    Divider()
+                }
+                .padding(.bottom)
+
+                VStack(spacing: 12) {
+                    ForEach(viewModel.currentQuestion.choices, id: \.self) { choice in
+                        Button {
+                            self.selectedAnswer = choice
+                        } label: {
+                            Text(choice)
+                                .padding(.horizontal)
+                                .font(.subheadline)
+                                .multilineTextAlignment(.center)
+                                .foregroundStyle(.black)
+                                .frame(width: 360, height: 52)
+                                .clipShape(.rect(cornerRadius: 10))
+                                .overlay {
+                                    RoundedRectangle(cornerRadius: 10)
+                                        .stroke(
+                                            selectedAnswer == choice ? .blue : .gray,
+                                            lineWidth: selectedAnswer == choice ? 3 : 1
+                                        )
+                                }
+                        }
                     }
                 }
+
+                Spacer()
+
+                Button {
+                    guard let selectedAnswer else { return }
+                    viewModel.submitAnswer(selectedAnswer)
+                    self.selectedAnswer = nil
+                } label: {
+                    Text("Submit")
+                        .font(.headline)
+                        .foregroundStyle(.white)
+                        .frame(width: 360, height: 52)
+                        .background(.blue)
+                        .clipShape(.rect(cornerRadius: 10))
+                }
+                .disabled(selectedAnswer == nil)
+                .opacity(selectedAnswer == nil ? 0.5 : 1)
             }
         }
-
-        Spacer()
-
-        Button {
-
-        } label: {
-            Text("Submit")
-                .font(.headline)
-                .foregroundStyle(.white)
-                .frame(width: 360, height: 52)
-                .background(.blue)
-                .clipShape(.rect(cornerRadius: 10))
-        }
-        .disabled(selectedAnswer == nil)
-        .opacity(selectedAnswer == nil ? 0.5 : 1)
     }
 }
 
